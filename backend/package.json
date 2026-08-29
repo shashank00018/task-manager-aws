@@ -1,0 +1,10 @@
+{
+  "name": "task-manager-backend",
+  "version": "1.0.0",
+  "description": "Lambda handlers for the Task Manager app",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.629.0",
+    "@aws-sdk/lib-dynamodb": "^3.629.0"
+  }
+}
