@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f5f6fa;
+  margin: 0;
+  color: #1f2430;
+}
+
+.app {
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.summary {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.badge.completed {
+  background: #d4edda;
+  color: #155724;
+}
+
+.badge.total {
+  background: #e2e3e5;
+  color: #383d41;
+}
+
+.task-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.task-form input[type="text"] {
+  flex: 1;
+  min-width: 120px;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.task-form select,
+.task-form button {
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+.task-form button {
+  background: #2f6fed;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.task-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  border-left: 4px solid #ccc;
+}
+
+.task.priority-high {
+  border-left-color: #e74c3c;
+}
+
+.task.priority-medium {
+  border-left-color: #f39c12;
+}
+
+.task.priority-low {
+  border-left-color: #2ecc71;
+}
+
+.task-main {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.title.done {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.description {
+  font-size: 13px;
+  color: #666;
+  margin-top: 2px;
+}
+
+.tag {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.tag.high {
+  background: #fdecea;
+  color: #e74c3c;
+}
+
+.tag.medium {
+  background: #fef5e7;
+  color: #f39c12;
+}
+
+.tag.low {
+  background: #eafaf1;
+  color: #2ecc71;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #c0392b;
+  cursor: pointer;
+  font-size: 13px;
+}
