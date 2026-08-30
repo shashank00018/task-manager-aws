@@ -1,57 +1,71 @@
 const API_URL = import.meta.env.VITE_API_URL;
 const API_KEY = import.meta.env.VITE_API_KEY;
 
-async function handleResponse(res) {
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `Request failed with status ${res.status}`);
+function getHeaders() {
+  if (!API_KEY) {
+    throw new Error("API key is required");
   }
-  return res.json();
+
+  return {
+    "Content-Type": "application/json",
+    "x-api-key": API_KEY,
+  };
 }
 
 export async function getTasks() {
-  const res = await fetch(`${API_URL}/tasks`, {
-    headers: {
-      "x-api-key": API_KEY,
-    },
+  const response = await fetch(`${API_URL}/tasks`, {
+    method: "GET",
+    headers: getHeaders(),
   });
 
-  return handleResponse(res);
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || "Failed to fetch tasks");
+  }
+
+  return response.json();
 }
 
 export async function createTask(task) {
-  const res = await fetch(`${API_URL}/tasks`, {
+  const response = await fetch(`${API_URL}/tasks`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": API_KEY,
-    },
+    headers: getHeaders(),
     body: JSON.stringify(task),
   });
 
-  return handleResponse(res);
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || "Failed to create task");
+  }
+
+  return response.json();
 }
 
 export async function updateTask(taskId, updates) {
-  const res = await fetch(`${API_URL}/tasks/${taskId}`, {
+  const response = await fetch(`${API_URL}/tasks/${taskId}`, {
     method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": API_KEY,
-    },
+    headers: getHeaders(),
     body: JSON.stringify(updates),
   });
 
-  return handleResponse(res);
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || "Failed to update task");
+  }
+
+  return response.json();
 }
 
 export async function deleteTask(taskId) {
-  const res = await fetch(`${API_URL}/tasks/${taskId}`, {
+  const response = await fetch(`${API_URL}/tasks/${taskId}`, {
     method: "DELETE",
-    headers: {
-      "x-api-key": API_KEY,
-    },
+    headers: getHeaders(),
   });
 
-  return handleResponse(res);
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error || "Failed to delete task");
+  }
+
+  return response.json();
 }

@@ -58,10 +58,7 @@ export default function Login({ onLogin }) {
         },
       });
 
-      if (
-        result.nextStep.signUpStep ===
-        "CONFIRM_SIGN_UP"
-      ) {
+      if (result.nextStep.signUpStep === "CONFIRM_SIGN_UP") {
         setNeedsConfirmation(true);
       }
     } catch (err) {
@@ -103,18 +100,14 @@ export default function Login({ onLogin }) {
         <div className="auth-card">
           <h1>Confirm Account</h1>
 
-          <p>
-            Enter the verification code sent to your email.
-          </p>
+          <p>Enter the verification code sent to your email.</p>
 
           <form onSubmit={handleConfirmation}>
             <input
               type="text"
               placeholder="Verification Code"
               value={confirmationCode}
-              onChange={(e) =>
-                setConfirmationCode(e.target.value)
-              }
+              onChange={(e) => setConfirmationCode(e.target.value)}
               required
             />
 
@@ -123,9 +116,7 @@ export default function Login({ onLogin }) {
             </button>
           </form>
 
-          {error && (
-            <p className="auth-error">{error}</p>
-          )}
+          {error && <p className="auth-error">{error}</p>}
         </div>
       </div>
     );
@@ -134,11 +125,8 @@ export default function Login({ onLogin }) {
   return (
     <div className="auth-container">
       <div className="auth-card">
-
         <h1>
-          {mode === "login"
-            ? "Welcome Back"
-            : "Create Account"}
+          {mode === "login" ? "Welcome Back" : "Create Account"}
         </h1>
 
         <p>
@@ -147,20 +135,12 @@ export default function Login({ onLogin }) {
             : "Sign up to start managing your tasks"}
         </p>
 
-        <form
-          onSubmit={
-            mode === "login"
-              ? handleLogin
-              : handleSignup
-          }
-        >
+        <form onSubmit={mode === "login" ? handleLogin : handleSignup}>
           <input
             type="email"
             placeholder="Email"
             value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
 
@@ -168,9 +148,7 @@ export default function Login({ onLogin }) {
             type="password"
             placeholder="Password"
             value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
 
@@ -179,9 +157,7 @@ export default function Login({ onLogin }) {
               type="password"
               placeholder="Confirm Password"
               value={confirmPassword}
-              onChange={(e) =>
-                setConfirmPassword(e.target.value)
-              }
+              onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
           )}
@@ -195,18 +171,12 @@ export default function Login({ onLogin }) {
           </button>
         </form>
 
-        {error && (
-          <p className="auth-error">{error}</p>
-        )}
+        {error && <p className="auth-error">{error}</p>}
 
         <button
           className="switch-auth"
           onClick={() => {
-            setMode(
-              mode === "login"
-                ? "signup"
-                : "login"
-            );
+            setMode(mode === "login" ? "signup" : "login");
             setError("");
           }}
         >
@@ -214,7 +184,6 @@ export default function Login({ onLogin }) {
             ? "Don't have an account? Sign Up"
             : "Already have an account? Login"}
         </button>
-
       </div>
     </div>
   );
