@@ -1,44 +1,86 @@
 import { useEffect, useState } from "react";
-import { getTasks, createTask, updateTask, deleteTask } from "./api";
+import { getCurrentUser, signOut } from "aws-amplify/auth";
+import Login from "./login";
 
-export default function App() {
+import {
+  getTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+} from "./api";
+
+export default  function App() {
+  const [user, setUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState("medium");
   const [submitting, setSubmitting] = useState(false);
 
+  // Check whether the user is already logged in
+  async function checkUser() {
+    try {
+      const currentUser = await getCurrentUser();
+      setUser(currentUser);
+    } catch (err) {
+      setUser(null);
+    } finally {
+      setCheckingAuth(false);
+    }
+  }
+
+  useEffect(() => {
+    checkUser();
+  }, []);
+
+  // Load tasks only after login
+  useEffect(() => {
+    if (user) {
+      loadTasks();
+    }
+  }, [user]);
+
   async function loadTasks() {
     try {
       setLoading(true);
+      setError("");
+
       const data = await getTasks();
       setTasks(data);
-      setError("");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to load tasks");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => {
-    loadTasks();
-  }, []);
-
   async function handleAddTask(e) {
     e.preventDefault();
+
     if (!title.trim()) return;
+
     try {
       setSubmitting(true);
-      await createTask({ title, description, priority });
+      setError("");
+
+      await createTask({
+        title,
+        description,
+        priority,
+      });
+
       setTitle("");
       setDescription("");
       setPriority("medium");
-      await loadTasks(); // Refresh from the database, per the assignment's Add -> Refresh -> View flow
+
+      await loadTasks();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to create task");
     } finally {
       setSubmitting(false);
     }
@@ -46,37 +88,99 @@ export default function App() {
 
   async function toggleComplete(task) {
     try {
-      const newStatus = task.status === "completed" ? "pending" : "completed";
-      await updateTask(task.taskId, { status: newStatus });
+      setError("");
+
+      const newStatus =
+        task.status === "completed"
+          ? "pending"
+          : "completed";
+
+      await updateTask(task.taskId, {
+        status: newStatus,
+      });
+
       await loadTasks();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to update task");
     }
   }
 
   async function handleDelete(taskId) {
     try {
+      setError("");
+
       await deleteTask(taskId);
+
       await loadTasks();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Failed to delete task");
     }
   }
 
-  const pendingCount = tasks.filter((t) => t.status !== "completed").length;
-  const completedCount = tasks.filter((t) => t.status === "completed").length;
+  async function handleLogout() {
+    try {
+      await signOut();
+
+      setUser(null);
+      setTasks([]);
+    } catch (err) {
+      setError(err.message || "Failed to logout");
+    }
+  }
+
+  // While checking authentication
+  if (checkingAuth) {
+    return (
+      <div className="app">
+        <p>Checking authentication...</p>
+      </div>
+    );
+  }
+
+  // If not logged in, show Login page
+  if (!user) {
+    return <Login onLogin={checkUser} />;
+  }
+
+  const pendingCount = tasks.filter(
+    (task) => task.status !== "completed"
+  ).length;
+
+  const completedCount = tasks.filter(
+    (task) => task.status === "completed"
+  ).length;
 
   return (
     <div className="app">
-      <h1>Task Manager</h1>
+      <div className="header">
+        <div>
+          <h1>Task Manager</h1>
+          <p>Welcome, {user.username}</p>
+        </div>
 
-      <div className="summary">
-        <span className="badge pending">Pending: {pendingCount}</span>
-        <span className="badge completed">Completed: {completedCount}</span>
-        <span className="badge total">Total: {tasks.length}</span>
+        <button onClick={handleLogout}>
+          Logout
+        </button>
       </div>
 
-      <form className="task-form" onSubmit={handleAddTask}>
+      <div className="summary">
+        <span className="badge pending">
+          Pending: {pendingCount}
+        </span>
+
+        <span className="badge completed">
+          Completed: {completedCount}
+        </span>
+
+        <span className="badge total">
+          Total: {tasks.length}
+        </span>
+      </div>
+
+      <form
+        className="task-form"
+        onSubmit={handleAddTask}
+      >
         <input
           type="text"
           placeholder="Task title"
@@ -84,23 +188,40 @@ export default function App() {
           onChange={(e) => setTitle(e.target.value)}
           required
         />
+
         <input
           type="text"
           placeholder="Description (optional)"
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) =>
+            setDescription(e.target.value)
+          }
         />
-        <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+
+        <select
+          value={priority}
+          onChange={(e) =>
+            setPriority(e.target.value)
+          }
+        >
           <option value="low">Low</option>
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
-        <button type="submit" disabled={submitting}>
-          {submitting ? "Adding..." : "Add Task"}
+
+        <button
+          type="submit"
+          disabled={submitting}
+        >
+          {submitting
+            ? "Adding..."
+            : "Add Task"}
         </button>
       </form>
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <p className="error">{error}</p>
+      )}
 
       {loading ? (
         <p>Loading tasks...</p>
@@ -109,24 +230,54 @@ export default function App() {
       ) : (
         <ul className="task-list">
           {tasks.map((task) => (
-            <li key={task.taskId} className={`task priority-${task.priority}`}>
+            <li
+              key={task.taskId}
+              className={`task priority-${task.priority}`}
+            >
               <div className="task-main">
                 <input
                   type="checkbox"
-                  checked={task.status === "completed"}
-                  onChange={() => toggleComplete(task)}
+                  checked={
+                    task.status === "completed"
+                  }
+                  onChange={() =>
+                    toggleComplete(task)
+                  }
                 />
+
                 <div>
-                  <div className={task.status === "completed" ? "title done" : "title"}>
+                  <div
+                    className={
+                      task.status === "completed"
+                        ? "title done"
+                        : "title"
+                    }
+                  >
                     {task.title}
                   </div>
-                  {task.description && <div className="description">{task.description}</div>}
+
+                  {task.description && (
+                    <div className="description">
+                      {task.description}
+                    </div>
+                  )}
+
                   <div className="meta">
-                    <span className={`tag ${task.priority}`}>{task.priority}</span>
+                    <span
+                      className={`tag ${task.priority}`}
+                    >
+                      {task.priority}
+                    </span>
                   </div>
                 </div>
               </div>
-              <button className="delete-btn" onClick={() => handleDelete(task.taskId)}>
+
+              <button
+                className="delete-btn"
+                onClick={() =>
+                  handleDelete(task.taskId)
+                }
+              >
                 Delete
               </button>
             </li>
