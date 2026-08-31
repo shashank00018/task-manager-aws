@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, signOut } from "aws-amplify/auth";
+import {
+  getCurrentUser,
+  fetchUserAttributes,
+  signOut,
+} from "aws-amplify/auth";
+
 import Login from "./login";
 
 import {
@@ -26,7 +31,12 @@ export default function App() {
   async function checkUser() {
     try {
       const currentUser = await getCurrentUser();
-      setUser(currentUser);
+      const attributes = await fetchUserAttributes();
+
+      setUser({
+        ...currentUser,
+        email: attributes.email,
+      });
     } catch (err) {
       setUser(null);
     } finally {
@@ -49,6 +59,7 @@ export default function App() {
     }
   }
 
+  // Check authentication when the app starts
   useEffect(() => {
     checkUser();
   }, []);
@@ -60,6 +71,7 @@ export default function App() {
     }
   }, [user]);
 
+  // Add a new task
   async function handleAddTask(e) {
     e.preventDefault();
 
@@ -87,6 +99,7 @@ export default function App() {
     }
   }
 
+  // Mark task as completed or pending
   async function toggleComplete(task) {
     try {
       setError("");
@@ -106,6 +119,7 @@ export default function App() {
     }
   }
 
+  // Delete a task
   async function handleDelete(taskId) {
     try {
       setError("");
@@ -118,6 +132,7 @@ export default function App() {
     }
   }
 
+  // Logout user
   async function handleLogout() {
     try {
       await signOut();
@@ -143,20 +158,28 @@ export default function App() {
     return <Login onLogin={checkUser} />;
   }
 
+  // Calculate pending tasks
   const pendingCount = tasks.filter(
     (task) => task.status !== "completed"
   ).length;
 
+  // Calculate completed tasks
   const completedCount = tasks.filter(
     (task) => task.status === "completed"
   ).length;
+
+  // Get the name from the email
+  const displayName = user.email
+    ? user.email.split("@")[0]
+    : "User";
 
   return (
     <div className="app">
       <div className="header">
         <div>
           <h1>Task Manager</h1>
-          <p>Welcome, {user.username}</p>
+
+          <p>Welcome, {displayName}</p>
         </div>
 
         <button onClick={handleLogout}>
